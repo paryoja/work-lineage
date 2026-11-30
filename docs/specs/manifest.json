@@ -36,6 +36,14 @@
         {
           "to": "05-drift-check",
           "label": "판단 기준 제공"
+        },
+        {
+          "to": "10-understanding-check",
+          "label": "다음 part에 이해 확인 상태 표시"
+        },
+        {
+          "to": "03-lineage",
+          "label": "막혀서 생긴 가지는 계보로"
         }
       ]
     },
@@ -78,6 +86,10 @@
         {
           "to": "07-direction-check",
           "label": "상태 표시"
+        },
+        {
+          "to": "01-work-streams",
+          "label": "계획된 단계 순서"
         }
       ]
     },
@@ -102,6 +114,14 @@
         {
           "to": "08-meeting-digest",
           "label": "재검토 결정을 안건으로"
+        },
+        {
+          "to": "09-design-briefing",
+          "label": "앞 part 결정·약속"
+        },
+        {
+          "to": "10-understanding-check",
+          "label": "막힌 질문"
         }
       ]
     },
@@ -126,6 +146,10 @@
         {
           "to": "03-lineage",
           "label": "분리 시 새 가지"
+        },
+        {
+          "to": "09-design-briefing",
+          "label": "앞 part 설계 기준"
         }
       ]
     },
@@ -190,6 +214,10 @@
         {
           "to": "07-direction-check",
           "label": "보류 항목"
+        },
+        {
+          "to": "09-design-briefing",
+          "label": "브리핑을 설계 문서로"
         }
       ]
     },
@@ -199,6 +227,54 @@
       "title": "회의 요약 완성 기준",
       "path": "features/08-meeting-digest/validation.md",
       "feature_id": "08-meeting-digest"
+    },
+    {
+      "id": "09-design-briefing",
+      "kind": "feature",
+      "title": "설계 브리핑",
+      "path": "features/09-design-briefing/spec.md",
+      "display_order": 90,
+      "relations": [
+        {
+          "to": "10-understanding-check",
+          "label": "질문의 근거"
+        }
+      ]
+    },
+    {
+      "id": "09-design-briefing.validation",
+      "kind": "validation",
+      "title": "설계 브리핑 완성 기준",
+      "path": "features/09-design-briefing/validation.md",
+      "feature_id": "09-design-briefing"
+    },
+    {
+      "id": "10-understanding-check",
+      "kind": "feature",
+      "title": "이해 확인",
+      "path": "features/10-understanding-check/spec.md",
+      "display_order": 100,
+      "relations": [
+        {
+          "to": "09-design-briefing",
+          "label": "브리핑 기준으로 답 비교"
+        },
+        {
+          "to": "04-pr-context",
+          "label": "막힌 질문을 다음 part 카드에"
+        },
+        {
+          "to": "08-meeting-digest",
+          "label": "막힌 질문을 안건 후보로"
+        }
+      ]
+    },
+    {
+      "id": "10-understanding-check.validation",
+      "kind": "validation",
+      "title": "이해 확인 완성 기준",
+      "path": "features/10-understanding-check/validation.md",
+      "feature_id": "10-understanding-check"
     }
   ]
 }
