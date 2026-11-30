@@ -6,9 +6,11 @@
 - [ ] [작업 줄기](features/01-work-streams/spec.md)
 - [ ] [계보 트리](features/03-lineage/spec.md)
 - [ ] [PR 맥락 카드](features/04-pr-context/spec.md)
+- [ ] [설계 브리핑](features/09-design-briefing/spec.md)
 
-## Phase 2: 리뷰 부담 줄이기
+## Phase 2: 설계 이해와 리뷰 부담 줄이기
 
+- [ ] [이해 확인](features/10-understanding-check/spec.md)
 - [ ] [drift 경고](features/05-drift-check/spec.md)
 - [ ] [볼 곳만 리뷰](features/06-review-focus/spec.md)
 
