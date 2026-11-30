@@ -1,0 +1,204 @@
+{
+  "project_id": "work-lineage",
+  "groups": [
+    {
+      "id": "mission",
+      "kind": "mission",
+      "title": "미션",
+      "path": "mission.md",
+      "display_order": 0
+    },
+    {
+      "id": "tech-stack",
+      "kind": "tech_stack",
+      "title": "기술 스택",
+      "path": "tech-stack.md",
+      "display_order": 1
+    },
+    {
+      "id": "roadmap",
+      "kind": "roadmap",
+      "title": "로드맵",
+      "path": "roadmap.md",
+      "display_order": 2
+    },
+    {
+      "id": "01-work-streams",
+      "kind": "feature",
+      "title": "작업 줄기",
+      "path": "features/01-work-streams/spec.md",
+      "display_order": 10,
+      "relations": [
+        {
+          "to": "02-sources",
+          "label": "초안의 원본"
+        },
+        {
+          "to": "05-drift-check",
+          "label": "판단 기준 제공"
+        }
+      ]
+    },
+    {
+      "id": "01-work-streams.validation",
+      "kind": "validation",
+      "title": "작업 줄기 완성 기준",
+      "path": "features/01-work-streams/validation.md",
+      "feature_id": "01-work-streams"
+    },
+    {
+      "id": "02-sources",
+      "kind": "feature",
+      "title": "기록 수집",
+      "path": "features/02-sources/spec.md",
+      "display_order": 20
+    },
+    {
+      "id": "02-sources.validation",
+      "kind": "validation",
+      "title": "기록 수집 완성 기준",
+      "path": "features/02-sources/validation.md",
+      "feature_id": "02-sources"
+    },
+    {
+      "id": "03-lineage",
+      "kind": "feature",
+      "title": "계보 트리",
+      "path": "features/03-lineage/spec.md",
+      "display_order": 30,
+      "relations": [
+        {
+          "to": "04-pr-context",
+          "label": "경로 제공"
+        },
+        {
+          "to": "05-drift-check",
+          "label": "상태 표시"
+        },
+        {
+          "to": "07-direction-check",
+          "label": "상태 표시"
+        }
+      ]
+    },
+    {
+      "id": "03-lineage.validation",
+      "kind": "validation",
+      "title": "계보 트리 완성 기준",
+      "path": "features/03-lineage/validation.md",
+      "feature_id": "03-lineage"
+    },
+    {
+      "id": "04-pr-context",
+      "kind": "feature",
+      "title": "PR 맥락 카드",
+      "path": "features/04-pr-context/spec.md",
+      "display_order": 40,
+      "relations": [
+        {
+          "to": "03-lineage",
+          "label": "경로를 읽음"
+        },
+        {
+          "to": "08-meeting-digest",
+          "label": "재검토 결정을 안건으로"
+        }
+      ]
+    },
+    {
+      "id": "04-pr-context.validation",
+      "kind": "validation",
+      "title": "PR 맥락 카드 완성 기준",
+      "path": "features/04-pr-context/validation.md",
+      "feature_id": "04-pr-context"
+    },
+    {
+      "id": "05-drift-check",
+      "kind": "feature",
+      "title": "drift 경고",
+      "path": "features/05-drift-check/spec.md",
+      "display_order": 50,
+      "relations": [
+        {
+          "to": "01-work-streams",
+          "label": "조건·금지사항을 읽음"
+        },
+        {
+          "to": "03-lineage",
+          "label": "분리 시 새 가지"
+        }
+      ]
+    },
+    {
+      "id": "05-drift-check.validation",
+      "kind": "validation",
+      "title": "drift 경고 완성 기준",
+      "path": "features/05-drift-check/validation.md",
+      "feature_id": "05-drift-check"
+    },
+    {
+      "id": "06-review-focus",
+      "kind": "feature",
+      "title": "볼 곳만 리뷰",
+      "path": "features/06-review-focus/spec.md",
+      "display_order": 60,
+      "relations": [
+        {
+          "to": "05-drift-check",
+          "label": "경고 덩어리는 직접 확인"
+        }
+      ]
+    },
+    {
+      "id": "06-review-focus.validation",
+      "kind": "validation",
+      "title": "볼 곳만 리뷰 완성 기준",
+      "path": "features/06-review-focus/validation.md",
+      "feature_id": "06-review-focus"
+    },
+    {
+      "id": "07-direction-check",
+      "kind": "feature",
+      "title": "방향 점검",
+      "path": "features/07-direction-check/spec.md",
+      "display_order": 70,
+      "relations": [
+        {
+          "to": "03-lineage",
+          "label": "분리 시 새 줄기"
+        }
+      ]
+    },
+    {
+      "id": "07-direction-check.validation",
+      "kind": "validation",
+      "title": "방향 점검 완성 기준",
+      "path": "features/07-direction-check/validation.md",
+      "feature_id": "07-direction-check"
+    },
+    {
+      "id": "08-meeting-digest",
+      "kind": "feature",
+      "title": "회의 요약",
+      "path": "features/08-meeting-digest/spec.md",
+      "display_order": 80,
+      "relations": [
+        {
+          "to": "04-pr-context",
+          "label": "재검토 결정"
+        },
+        {
+          "to": "07-direction-check",
+          "label": "보류 항목"
+        }
+      ]
+    },
+    {
+      "id": "08-meeting-digest.validation",
+      "kind": "validation",
+      "title": "회의 요약 완성 기준",
+      "path": "features/08-meeting-digest/validation.md",
+      "feature_id": "08-meeting-digest"
+    }
+  ]
+}

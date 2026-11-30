@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>작업 계보 · 리뷰 맥락 서비스 — 스토리보드</title>
+<style>
+  :root {
+    --bg: #f6f8fa; --card: #fff; --line: #d0d7de; --text: #1f2328; --muted: #59636e;
+    --blue: #0969da; --green: #1a7f37; --amber: #9a6700; --red: #cf222e; --purple: #8250df;
+    --blue-bg: #ddf4ff; --green-bg: #dafbe1; --amber-bg: #fff8c5; --red-bg: #ffebe9; --purple-bg: #fbefff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.6 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Segoe UI", sans-serif; background: var(--bg); color: var(--text); }
+  header { padding: 32px 40px 16px; max-width: 1180px; margin: 0 auto; }
+  header h1 { margin: 0 0 6px; font-size: 24px; }
+  header p { margin: 4px 0; color: var(--muted); }
+  main { max-width: 1180px; margin: 0 auto; padding: 0 40px 60px; }
+  nav.toc { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 24px; }
+  nav.toc a { text-decoration: none; color: var(--blue); background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 2px 12px; font-size: 13px; }
+  section.scene { background: var(--card); border: 1px solid var(--line); border-radius: 12px; margin: 0 0 28px; overflow: hidden; }
+  .scene-head { padding: 16px 22px; border-bottom: 1px solid var(--line); display: flex; gap: 14px; align-items: baseline; }
+  .scene-no { font-weight: 700; color: var(--blue); font-size: 13px; white-space: nowrap; }
+  .scene-head h2 { margin: 0; font-size: 18px; }
+  .scene-head .when { color: var(--muted); font-size: 13px; margin-left: auto; white-space: nowrap; }
+  .scene-body { display: grid; grid-template-columns: 1.6fr 1fr; }
+  .mock { padding: 20px 22px; background: #fbfcfd; border-right: 1px solid var(--line); }
+  .side { padding: 18px 22px; }
+  .side h3 { font-size: 13px; margin: 0 0 6px; }
+  .side ul { margin: 0 0 14px; padding-left: 18px; }
+  .side li { margin: 2px 0; }
+  .me h3 { color: var(--purple); }
+  .auto h3 { color: var(--green); }
+  .why { color: var(--muted); font-size: 13px; border-top: 1px dashed var(--line); padding-top: 10px; }
+  .frame { border: 1px solid var(--line); border-radius: 10px; background: #fff; box-shadow: 0 1px 0 rgba(31,35,40,.04); }
+  .frame .bar { display: flex; gap: 6px; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+  .frame .bar i { width: 10px; height: 10px; border-radius: 50%; background: #d0d7de; display: inline-block; }
+  .frame .content { padding: 14px 16px; }
+  .badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 0 8px; border-radius: 999px; line-height: 20px; white-space: nowrap; }
+  .b-blue { background: var(--blue-bg); color: var(--blue); }
+  .b-green { background: var(--green-bg); color: var(--green); }
+  .b-amber { background: var(--amber-bg); color: var(--amber); }
+  .b-red { background: var(--red-bg); color: var(--red); }
+  .b-purple { background: var(--purple-bg); color: var(--purple); }
+  .b-gray { background: #eaeef2; color: var(--muted); }
+  .tree { list-style: none; margin: 0; padding: 0; }
+  .tree ul { list-style: none; margin: 0; padding-left: 22px; border-left: 2px solid #e5e9ee; margin-left: 9px; }
+  .node { display: flex; gap: 8px; align-items: center; padding: 5px 8px; border-radius: 8px; margin: 3px 0; }
+  .node.root { background: var(--blue-bg); font-weight: 600; }
+  .node .t { flex: 1; }
+  .node .reason { display: block; font-size: 12px; color: var(--muted); font-weight: 400; }
+  .node .prs { font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .kv { display: grid; grid-template-columns: 120px 1fr; gap: 6px 12px; margin: 0; }
+  .kv dt { color: var(--muted); font-size: 12px; padding-top: 2px; }
+  .kv dd { margin: 0; }
+  .quote { background: #f6f8fa; border-left: 3px solid var(--line); padding: 6px 10px; margin: 0; font-size: 13px; }
+  .chain { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 13px; }
+  .chain span.step { background: #f6f8fa; border: 1px solid var(--line); border-radius: 6px; padding: 1px 8px; }
+  .chain span.step.cur { border-color: var(--blue); background: var(--blue-bg); }
+  .decision { display: flex; gap: 8px; align-items: flex-start; padding: 5px 0; border-bottom: 1px solid #eef1f4; }
+  .decision:last-child { border-bottom: 0; }
+  .alert { border: 1px solid #ffcecb; background: var(--red-bg); border-radius: 8px; padding: 10px 12px; margin: 10px 0; }
+  .alert.amber { border-color: #eed888; background: var(--amber-bg); }
+  .alert strong { display: block; margin-bottom: 4px; }
+  pre.diff { margin: 8px 0 0; background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; overflow-x: auto; }
+  .add { color: var(--green); } .del { color: var(--red); }
+  .btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .btn { border: 1px solid var(--line); background: #f6f8fa; border-radius: 6px; padding: 3px 10px; font-size: 12px; }
+  .btn.primary { background: var(--green); color: #fff; border-color: var(--green); }
+  .hunks { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .hunks td, .hunks th { padding: 6px 8px; border-bottom: 1px solid #eef1f4; text-align: left; vertical-align: top; }
+  .hunks th { color: var(--muted); font-weight: 600; font-size: 12px; }
+  .hunks code { font-size: 12px; }
+  .muted { color: var(--muted); }
+  .small { font-size: 12px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .stat { flex: 1; min-width: 110px; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+  .stat b { font-size: 20px; display: block; }
+  .meeting h4 { margin: 10px 0 4px; font-size: 14px; }
+  .meeting ul { margin: 0; padding-left: 18px; }
+  table.summary { width: 100%; border-collapse: collapse; background: #fff; }
+  table.summary th, table.summary td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  table.summary th { background: #f6f8fa; font-size: 13px; }
+  .note { background: var(--amber-bg); border: 1px solid #eed888; border-radius: 10px; padding: 14px 18px; margin: 0 0 28px; }
+  .note h3 { margin: 0 0 6px; font-size: 15px; }
+  .note ul { margin: 0; padding-left: 18px; }
+  @media (max-width: 900px) { .scene-body { grid-template-columns: 1fr; } .mock { border-right: 0; border-bottom: 1px solid var(--line); } header, main { padding-left: 16px; padding-right: 16px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>작업 계보 · 리뷰 맥락 서비스 — 스토리보드</h1>
+  <p>목표: PR이 쏟아질 때 <b>"이건 뭐 하다 나온 PR이고, 맞는 방향인가"</b>를 PR을 열자마자 알 수 있게 한다.</p>
+  <p>예시 흐름: <b>Airflow SSO 로그인 user id를 DAG 파라미터로 넘기기</b> → CI 깨짐 수정 → alert 추가 → GitHub sync를 개인 token에서 GitHub App으로 전환 → Key Vault 셋업</p>
+  <p class="small muted">이름·PR 번호는 모두 가상의 예시다. 각 장면 오른쪽에 <span class="badge b-purple">내가 하는 일</span>과 <span class="badge b-green">자동</span>을 나눠 적었다.</p>
+</header>
+<main>
+  <nav class="toc">
+    <a href="#s1">1. 작업 시작</a>
+    <a href="#s2">2. 막힘 → 가지 생성</a>
+    <a href="#s3">3. 계보 트리</a>
+    <a href="#s4">4. PR 맥락 카드</a>
+    <a href="#s5">5. drift 경고</a>
+    <a href="#s6">6. 볼 곳만 리뷰</a>
+    <a href="#s7">7. 방향 점검</a>
+    <a href="#s8">8. 회의 준비</a>
+    <a href="#sum">수동 작업 정리</a>
+  </nav>
+
+  <!-- Scene 1 -->
+  <section class="scene" id="s1">
+    <div class="scene-head"><span class="scene-no">장면 1</span><h2>작업 시작 — 목표와 조건이 자동으로 잡힌다</h2><span class="when">월 09:10</span></div>
+    <div class="scene-body">
+      <div class="mock">
+        <div class="frame">
+          <div class="bar"><i></i><i></i><i></i> 새 작업 줄기 · 첫 요청에서 추출한 초안</div>
+          <div class="content">
+            <dl class="kv">
+              <dt>목표</dt><dd><b>Airflow SSO 로그인 user id를 DAG 파라미터로 전달</b></dd>
+              <dt>요청자</dt><dd>플랫폼 사용팀 (Slack 스레드 링크)</dd>
+              <dt>요청 원문</dt><dd><p class="quote">"SSO로 로그인한 사용자의 id를 DAG run 파라미터로 받을 수 있게 해줘. 누가 돌렸는지 추적하려고."</p></dd>
+              <dt>지켜야 할 조건</dt><dd>
+                <span class="badge b-blue">user id는 서버에서 채움 (사용자가 위조 불가)</span>
+                <span class="badge b-blue">기존 DAG 호환 유지</span>
+              </dd>
+              <dt>하지 말 것</dt><dd>
+                <span class="badge b-red">테스트 skip으로 CI 통과시키기</span>
+                <span class="badge b-red">인증 실패 시 통과 (fail-open)</span>
+              </dd>
+            </dl>
+            <div class="btns"><span class="btn primary">확인</span><span class="btn">조건 수정</span><span class="btn">팀 기본 금지사항 불러오기</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="side">
+        <div class="me"><h3>내가 하는 일</h3><ul><li>추출된 목표·조건을 <b>확인하거나 한 줄 고치기</b> (30초)</li></ul></div>
+        <div class="auto"><h3>자동</h3><ul><li>세션 첫 요청에서 목표·조건 초안 추출</li><li>팀 공통 금지사항(테스트 skip 금지 등) 제안</li></ul></div>
+        <p class="why">이 단계가 나중의 모든 판단 기준이 된다. 여기서 조건을 적어 둬야 장면 5의 drift 경고가 가능하다.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Scene 2 -->
+  <section class="scene" id="s2">
+    <div class="scene-head"><span class="scene-no">장면 2</span><h2>막힘 발견 → 하위 가지가 "이유"와 함께 생긴다</h2><span class="when">월 11:40</span></div>
+    <div class="scene-body">
+      <div class="mock">
+        <div class="frame">
+          <div class="bar"><i></i><i></i><i></i> 에이전트 세션 (SSO 작업)</div>
+          <div class="content">
+            <p class="small muted">에이전트</p>
+            <p class="quote">PR #412 검증 중 <code>test_dag_params</code>가 main에서도 이미 실패해. 이 작업과 무관하게 깨져 있어서 별도 수정이 필요해.</p>
+            <div class="alert amber"><strong>새 가지 감지</strong>
+              세션이 "CI 테스트 수정" 하위 작업을 만들었어. 이렇게 연결할게:
+              <div class="chain" style="margin-top:6px"><span class="step">SSO user id → DAG param</span> → <span class="step cur">CI 테스트 수정</span></div>
+              <div class="small" style="margin-top:6px">생긴 이유: <b>PR #412 검증을 막음</b> · 종류: <span class="badge b-amber">선행 필수</span></div>
+            </div>
+            <div class="btns"><span class="btn primary">맞아</span><span class="btn">이유 고치기</span><span class="btn">독립 작업으로 분리</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="side">
+        <div class="me"><h3>내가 하는 일</h3><ul><li>평소처럼 하위 세션·project를 만든다</li><li>자동으로 붙은 "생긴 이유"를 <b>한 번 클릭으로 확인</b></li></ul></div>
+        <div class="auto"><h3>자동</h3><ul><li>parent/child 세션 관계와 kickoff 프롬프트에서 계보·이유 추출</li><li>"선행 필수 / 하다 보니 발견 / 별도 개선" 분류 제안</li></ul></div>
+        <p class="why">지금은 이 "왜"가 머릿속에만 있다가 사라진다. 이유가 기록되면 나중에 PR을 볼 때 맥락이 바로 복원된다.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Scene 3 -->
+  <section class="scene" id="s3">
+    <div class="scene-head"><span class="scene-no">장면 3</span><h2>계보 트리 — 병렬 작업 전체를 한 화면에</h2><span class="when">수 09:00</span></div>
+    <div class="scene-body">
+      <div class="mock">
+        <div class="frame">
+          <div class="bar"><i></i><i></i><i></i> 작업 줄기 · 리뷰 대기 3 · 내 결정 대기 1</div>
+          <div class="content">
+            <ul class="tree">
+              <li><div class="node root"><span class="t">SSO user id → DAG 파라미터</span><span class="badge b-amber">막힘 2</span><span class="prs">PR 2</span></div>
+                <ul>
+                  <li><div class="node"><span class="t">CI 테스트 수정<span class="reason">이유: PR #412 검증을 막음 · 선행 필수</span></span><span class="badge b-red">drift 경고</span><span class="prs">PR #418</span></div></li>
+                  <li><div class="node"><span class="t">DAG param 누락 alert 추가<span class="reason">이유: 배포 후 user id 누락을 감지하려고 · 하다 보니 발견</span></span><span class="badge b-green">리뷰 준비됨</span><span class="prs">PR #421</span></div></li>
+                  <li><div class="node"><span class="t">GitHub sync를 GitHub App으로<span class="reason">이유: 개인 token이라 CI용 DAG bundle sync가 막힘 · 선행 필수</span></span><span class="badge b-blue">진행 중</span><span class="prs">PR 1</span></div>
+                    <ul>
+                      <li><div class="node"><span class="t">Key Vault 셋업<span class="reason">이유: App private key 보관 · 선행 필수</span></span><span class="badge b-purple">방향 점검 필요</span><span class="prs">PR #430, #431</span></div></li>
+                    </ul>
+                  </li>
+                </ul>
+              </li>
+            </ul>
+            <p class="small muted" style="margin:10px 0 0">다른 줄기: Datadog metric flow 끊김 조사 (2) · 새 클러스터 access level 분리 (5) · DAG bundle 버전 관리 (1)</p>
+          </div>
+        </div>
+      </div>
+      <div class="side">
+        <div class="me"><h3>내가 하는 일</h3><ul><li>아침에 한 번 훑어보고 <b>배지가 붙은 것만</b> 연다</li></ul></div>
+        <div class="auto"><h3>자동</h3><ul><li>세션·PR·여러 repo를 줄기 단위로 묶음</li><li>상태 배지: 리뷰 준비됨 / drift 경고 / 내 결정 대기 / 막힘</li></ul></div>
+        <p class="why">repo나 PR 목록이 아니라 <b>원래 목표 기준</b>으로 보이는 게 핵심이다. monorepo에서도 내 줄기만 보인다.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Scene 4 -->
+  <section class="scene" id="s4">
+    <div class="scene-head"><span class="scene-no">장면 4</span><h2>PR 맥락 카드 — "이건 뭐 하다 나온 PR?"에 바로 답한다</h2><span class="when">수 09:05</span></div>
+    <div class="scene-body">
+      <div class="mock">
+        <div class="frame">
+          <div class="bar"><i></i><i></i><i></i> PR #430 · infra: provision Key Vault for GitHub App key</div>
+          <div class="content">
+            <div class="chain"><span class="step">SSO user id → DAG param</span> → <span class="step">GitHub App 전환</span> → <span class="step cur">Key Vault 셋업 (이 PR)</span></div>
+            <dl class="kv" style="margin-top:12px">
+              <dt>왜 필요한가</dt><dd>GitHub App private key를 개인 token 대신 안전하게 보관하려고</dd>
+              <dt>이 가지 목표</dt><dd>App key 1개를 보관하고 Airflow worker만 읽게 하기</dd>
+              <dt>결정 기록</dt><dd>
+                <div class="decision"><span class="badge b-purple">내가 정함</span><span>기존 RG(리소스 그룹)를 쓰지 말고 새 vault를 만들기</span></div>
+                <div class="decision"><span class="badge b-amber">추천 수락</span><span>RBAC 모드 사용 <span class="muted small">— 에이전트 추천을 "그대로 진행"으로 수락 (월 15:02)</span></span></div>
+                <div class="decision"><span class="badge b-amber">추천 수락</span><span>purge protection 끄기 <span class="muted small">— 이유 설명 없이 수락됨</span></span></div>
+              </dd>
+              <dt>범위</dt><dd><span class="badge b-green">가지 목표 안</span> 3 파일 · <span class="badge b-amber">목표 밖</span> 1 파일 (<code>network/rules.tf</code>)</dd>
+              <dt>관련 PR</dt><dd>#431 (worker 권한 부여, 이 PR에 의존) · #425 (App 등록)</dd>
+              <dt>검증 근거</dt><dd><span class="badge b-green">plan 결과 첨부</span> <span class="badge b-gray">apply 미실행</span></dd>
+            </dl>
+          </div>
+        </div>
+      </div>
+      <div class="side">
+        <div class="me"><h3>내가 하는 일</h3><ul><li>카드 먼저 읽고 diff로 간다 (1~2분)</li><li><b>"추천 수락"</b>으로 표시된 결정만 다시 판단</li></ul></div>
+        <div class="auto"><h3>자동</h3><ul><li>세션 기록에서 ask_user 답·plan 승인 추출</li><li>"내가 정함 / 추천 수락" 구분</li><li>가지 목표 대비 범위 점검, PR 의존 관계</li><li>PR 코멘트로도 게시 가능 (선택)</li></ul></div>
+        <p class="why">"추천을 대충 수락했는데 의도와 달라진" 문제를 잡는 곳. 내가 깊게 판단하지 않은 결정만 골라 보여준다.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Scene 5 -->
+  <section class="scene" id="s5">
+    <div class="scene-head"><span class="scene-no">장면 5</span><h2>drift 경고 — 조건·금지사항과 어긋나면 먼저 알린다</h2><span class="when">수 09:12</span></div>
+    <div class="scene-body">
+      <div class="mock">
+        <div class="frame">
+          <div class="bar"><i></i><i></i><i></i> PR #418 · ci: fix broken DAG tests</div>
+          <div class="content">
+            <div class="alert"><strong>금지사항 위반 가능성: "테스트 skip으로 CI 통과시키기"</strong>
+              테스트 2개를 고치지 않고 skip 처리했어. 가지 목표는 "깨진 테스트 수정"이었어.
+              <pre class="diff"><span class="del">-def test_dag_params_from_sso(client):</span>
+<span class="add">+@pytest.mark.skip(reason="flaky")</span>
+<span class="add">+def test_dag_params_from_sso(client):</span></pre>
+            </div>
+            <div class="alert amber"><strong>목표와의 연결 약함</strong>
+              <code>tests/conftest.py</code>에서 timeout을 30s → 300s로 바꿨어. 요청·결정 기록에 근거가 없어.
+            </div>
+            <div class="btns"><span class="btn">의도한 변경이야 (이유 남기기)</span><span class="btn primary">에이전트에게 수정 요청</span><span class="btn">별도 가지로 분리</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="side">
+        <div class="me"><h3>내가 하는 일</h3><ul><li>경고마다 <b>셋 중 하나 선택</b>: 의도함 / 수정 요청 / 분리</li></ul></div>
+        <div class="auto"><h3>자동</h3><ul><li>줄기 조건·금지사항과 diff 비교</li><li>요청·결정 기록으로 설명되지 않는 변경 표시</li><li>"수정 요청"을 고르면 해당 세션에 메시지 전송</li></ul></div>
+        <p class="why">"의도함"을 고르면 그 이유가 결정 기록에 남아서, 같은 경고가 다시 나오지 않는다.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Scene 6 -->
+  <section class="scene" id="s6">
+    <div class="scene-head"><span class="scene-no">장면 6</span><h2>볼 곳만 리뷰 — diff를 위험도로 나눈다</h2><span class="when">수 09:20</span></div>
+    <div class="scene-body">
+      <div class="mock">
+        <div class="frame">
+          <div class="bar"><i></i><i></i><i></i> PR #421 · DAG param 누락 alert · 14개 변경 중 볼 곳 2</div>
+          <div class="content">
+            <table class="hunks">
+              <tr><th>구분</th><th>위치</th><th>요약</th></tr>
+              <tr><td><span class="badge b-red">직접 확인</span></td><td><code>monitors/dag_params.tf</code></td><td>alert 조건: 10분간 누락 1건 이상 → <b>PagerDuty</b>. 담당 팀 라우팅이 맞는지 확인 필요</td></tr>
+              <tr><td><span class="badge b-amber">확인 권장</span></td><td><code>plugins/sso_params.py</code></td><td>누락 시 metric 발행 추가. 예외 처리 경로 1곳</td></tr>
+              <tr><td><span class="badge b-green">의도와 일치</span></td><td>3곳</td><td>요청·결정 기록과 대응됨</td></tr>
+              <tr><td><span class="badge b-gray">기계적</span></td><td>9곳</td><td>import 정리, 포맷, 생성 파일</td></tr>
+            </table>
+            <div class="row" style="margin-top:12px">
+              <div class="stat"><b>2</b><span class="small muted">직접 볼 곳</span></div>
+              <div class="stat"><b>~4분</b><span class="small muted">예상 리뷰 시간</span></div>
+              <div class="stat"><b>CI ✓</b><span class="small muted">테스트 수 변화 없음</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="side">
+        <div class="me"><h3>내가 하는 일</h3><ul><li><span class="badge b-red">직접 확인</span>만 꼼꼼히 본다</li><li>나머지는 펼쳐 보는 건 선택</li></ul></div>
+        <div class="auto"><h3>자동</h3><ul><li>hunk(diff에서 바뀐 덩어리) 분류</li><li>CI 결과, 테스트 수 증감 확인 (줄었으면 경고)</li></ul></div>
+        <p class="why">리뷰 시간이 큰 고민이라면 여기서 효과가 제일 크다. 단, 분류가 틀릴 수 있으니 "기계적"도 펼쳐 볼 수 있어야 한다.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Scene 7 -->
+  <section class="scene" id="s7">
+    <div class="scene-head"><span class="scene-no">장면 7</span><h2>방향 점검 — 가지가 원래 목표보다 커지면 묻는다</h2><span class="when">수 14:30</span></div>
+    <div class="scene-body">
+      <div class="mock">
+        <div class="frame">
+          <div class="bar"><i></i><i></i><i></i> 방향 점검 · SSO user id → DAG param</div>
+          <div class="content">
+            <div class="row">
+              <div class="stat"><b>3단계</b><span class="small muted">가지 깊이 (원래 목표 → App → Key Vault)</span></div>
+              <div class="stat"><b>5 PR</b><span class="small muted">원래 목표 PR은 2개</span></div>
+              <div class="stat"><b>2일째</b><span class="small muted">원래 목표 PR #412 대기 중</span></div>
+            </div>
+            <div class="alert amber" style="margin-top:12px"><strong>원래 목표가 이 가지를 꼭 기다려야 해?</strong>
+              PR #412는 GitHub App 전환이 없어도 머지할 수 있어 보여. 막고 있는 건 CI 테스트(PR #418)뿐이야.
+              GitHub App·Key Vault는 "보안 개선"이라는 독립 작업으로 떼어내면, 원래 목표를 먼저 끝낼 수 있어.
+            </div>
+            <div class="btns"><span class="btn primary">독립 줄기로 분리</span><span class="btn">계속 (이유 남기기)</span><span class="btn">보류</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="side">
+        <div class="me"><h3>내가 하는 일</h3><ul><li><b>계속 / 분리 / 보류</b> 중 선택</li></ul></div>
+        <div class="auto"><h3>자동</h3><ul><li>가지 깊이, PR 수, 원래 목표 대기 시간 계산</li><li>"선행 필수"라고 표시한 가지가 실제로 원래 목표 PR을 막는지 확인</li></ul></div>
+        <p class="why">yak shaving(본 작업을 하려고 선행 작업을 줄줄이 하게 되는 것)이 길어질 때 알아차리게 해준다.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Scene 8 -->
+  <section class="scene" id="s8">
+    <div class="scene-head"><span class="scene-no">장면 8</span><h2>회의 준비 — 결정과 설계 문서가 이미 모여 있다</h2><span class="when">금 16:00</span></div>
+    <div class="scene-body">
+      <div class="mock">
+        <div class="frame">
+          <div class="bar"><i></i><i></i><i></i> 주간 요약 초안 · 팀 싱크용</div>
+          <div class="content meeting">
+            <h4>SSO user id → DAG 파라미터 <span class="badge b-green">완료</span></h4>
+            <ul><li>PR #412, #418 머지. 깨진 DAG 테스트 2개를 고침 (skip 대신 fixture 수정)</li><li>alert 추가 (PR #421) · PagerDuty 라우팅은 플랫폼팀 확인 완료</li></ul>
+            <h4>GitHub sync 보안 개선 <span class="badge b-blue">독립 줄기로 분리됨</span></h4>
+            <ul><li>결정: 개인 token → GitHub App, key는 새 Key Vault에 보관</li><li><b>회의에서 정할 것</b>: purge protection을 끌지 (에이전트 추천을 수락했지만 재검토 표시됨)</li></ul>
+            <h4>이번 주 설계 문서</h4>
+            <ul><li>Key Vault 접근 모델 (세션에서 생성, PR #430에 연결)</li><li>Datadog metric flow 끊김 원인 메모</li></ul>
+            <div class="btns"><span class="btn primary">회의 자료로 내보내기</span><span class="btn">항목 고치기</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="side">
+        <div class="me"><h3>내가 하는 일</h3><ul><li>초안을 읽고 고칠 것만 고친 뒤 공유 (5분)</li></ul></div>
+        <div class="auto"><h3>자동</h3><ul><li>줄기별 결과·결정·미결정 정리</li><li>세션·PR에서 나온 설계 문서 수집·연결</li><li>"추천 수락 → 재검토" 항목을 회의 안건으로</li></ul></div>
+        <p class="why">설계 문서를 따로 정리하지 않아도, 줄기·PR에 연결된 채로 쌓여서 나중에 찾을 수 있다.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Summary -->
+  <section class="scene" id="sum">
+    <div class="scene-head"><span class="scene-no">정리</span><h2>내가 하는 수동 작업 vs 자동</h2></div>
+    <div style="padding:18px 22px">
+      <table class="summary">
+        <tr><th style="width:18%">시점</th><th style="width:41%">내가 하는 일</th><th>자동</th></tr>
+        <tr><td>처음 한 번</td><td>팀 공통 금지사항 목록 작성 (예: 테스트 skip 금지, fail-open 금지, alert 완화는 담당팀 확인)<br>수집할 repo·세션 범위 지정</td><td>—</td></tr>
+        <tr><td>작업 시작</td><td>목표·조건 초안 확인 (30초)</td><td>첫 요청에서 목표·조건 추출</td></tr>
+        <tr><td>가지가 생길 때</td><td>"생긴 이유" 확인 (클릭 1번)</td><td>세션 관계로 계보 구성, 이유 추출</td></tr>
+        <tr><td>세션 밖 작업</td><td><b>Datadog UI·콘솔에서 직접 바꾼 것은 한 줄 메모</b> (안 하면 기록에서 빠짐)</td><td>—</td></tr>
+        <tr><td>PR 리뷰</td><td>맥락 카드 읽기, "추천 수락" 결정 재판단, 경고마다 의도함·수정 요청·분리 중 선택, "직접 확인" diff 리뷰</td><td>결정 추출, 범위 점검, drift 감지, diff 분류, CI·테스트 수 확인</td></tr>
+        <tr><td>방향 점검</td><td>계속·분리·보류 선택</td><td>가지 깊이·대기 시간 계산, 실제 막힘 여부 확인</td></tr>
+        <tr><td>회의 전</td><td>요약 초안 검토 후 공유</td><td>결과·결정·미결정·설계 문서 정리</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <div class="note">
+    <h3>미리 알아둘 한계</h3>
+    <ul>
+      <li>목표·이유·결정 추출은 AI가 하므로 틀릴 수 있다. 그래서 장면 1·2에서 사람이 확인하는 단계를 남겼다.</li>
+      <li>"추천 수락" 판별은 세션 기록(ask_user 답, plan 승인)에 의존한다. 대화로 "ㅇㅇ 그렇게 해"라고 넘긴 건 놓칠 수 있다.</li>
+      <li>세션 밖에서 한 일(Datadog UI 수정, 콘솔 작업, 구두 결정)은 메모하지 않으면 계보에 없다.</li>
+      <li>drift 감지 품질은 장면 1의 조건·금지사항을 얼마나 적어 두느냐에 비례한다.</li>
+    </ul>
+  </div>
+</main>
+</body>
+</html>
