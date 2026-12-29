@@ -1,0 +1,20 @@
+{
+  "name": "work-lineage-phase1-check",
+  "private": true,
+  "description": "Phase 1 검증용 스크립트: 개인 Copilot 세션 기록 사본에서 작업 줄기·계보 트리를 추출할 수 있는지 확인한다.",
+  "type": "module",
+  "engines": {
+    "node": ">=23.6"
+  },
+  "scripts": {
+    "extract": "node scripts/extract-lineage.ts",
+    "test": "node --test tests/",
+    "typecheck": "tsc --noEmit",
+    "lint:md": "markdownlint-cli2 \"**/*.md\""
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "markdownlint-cli2": "^0.18.0",
+    "typescript": "^5.9.0"
+  }
+}
